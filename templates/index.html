@@ -1,0 +1,762 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI TRADING SANDBOX</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+<style>
+:root{
+  /* Stripe-style light palette */
+  --bg:#f6f9fc;--bg-secondary:#ffffff;--card:#ffffff;--card-hover:#f6f9fc;
+  --border:#e3e8ee;--border-hover:#c9d3df;--text:#0a2540;--text-dim:#425466;
+  --purple:#635bff;--purple-strong:#5851ec;--blue:#0073e6;
+  --green:#0e9f6e;--red:#e02d3c;--yellow:#d97706;
+  --shadow-lg:0 4px 8px rgba(0,0,0,.06),0 16px 32px rgba(0,0,0,.10);
+  --shadow-sm:0 1px 2px rgba(10,37,64,.06);
+  --radius:8px;--radius-lg:12px;
+}
+/* Optional dark variant */
+body.dark{
+  --bg:#0b1526;--bg-secondary:#10203a;--card:#122240;--card-hover:#16294a;
+  --border:#234067;--border-hover:#35598c;--text:#e6edf7;--text-dim:#93a5be;
+}
+/* Stripe-style gradient grid background */
+body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(to right,rgba(99,91,255,.1) 1px,transparent 1px),
+                   linear-gradient(to bottom,rgba(99,91,255,.1) 1px,transparent 1px);
+  background-size:40px 40px;}
+body.dark::before{background-image:linear-gradient(to right,rgba(99,91,255,.14) 1px,transparent 1px),
+                   linear-gradient(to bottom,rgba(99,91,255,.14) 1px,transparent 1px);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden;}
+/* Animated background */
+.bg-glow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+.glow-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.10;}
+.orb-1{width:400px;height:400px;background:var(--purple);top:-120px;left:-80px;animation:drift 14s ease-out infinite;}
+.orb-2{width:360px;height:360px;background:var(--blue);bottom:-100px;right:-60px;animation:drift 18s ease-out infinite reverse;}
+.orb-3{width:220px;height:220px;background:var(--green);top:50%;left:60%;opacity:.1;animation:drift 22s ease-out infinite;}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-30px) scale(1.1)}66%{transform:translate(-20px,20px) scale(.95)}}
+/* Grid pattern overlay */
+.bg-grid{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(99,91,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,91,255,.04) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,black,transparent);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,black,transparent);
+}
+.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;position:relative;}
+/* Main container */
+.home{
+  width:780px;max-width:94vw;display:grid;grid-template-columns:340px 1fr;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+  overflow:hidden;box-shadow:var(--shadow-lg);animation:fadeUp .6s ease-out;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:800px){.home{grid-template-columns:1fr;}}
+/* Left hero panel */
+.hero{
+  background:linear-gradient(160deg,rgba(99,91,255,.07),transparent 60%),var(--bg-secondary);
+  border-right:1px solid var(--border);padding:36px 30px;display:flex;flex-direction:column;gap:18px;
+}
+@media(max-width:800px){.hero{border-right:none;border-bottom:1px solid var(--border);padding:28px;}}
+.logo-badge{
+  width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:var(--purple);font-size:26px;
+  box-shadow:0 2px 5px rgba(99,91,255,.4),inset 0 1px 0 rgba(255,255,255,.2);animation:float 4s ease-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero h1{font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.02em;}
+.hero h1 .grad{color:var(--purple);}
+.hero p{font-size:13px;color:var(--text-dim);line-height:1.7;}
+.hero-points{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+.hero-point{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);}
+.hero-point .ic{width:28px;height:28px;border-radius:8px;background:rgba(99,91,255,.10);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.hero-foot{margin-top:auto;font-size:11px;color:var(--text-dim);opacity:.7;display:flex;gap:16px;}
+.hero-foot span{display:flex;align-items:center;gap:5px;}
+/* Right form panel */
+.form-panel{padding:36px 34px 30px;display:flex;flex-direction:column;}
+.form-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;}
+.form-head h2{font-size:19px;font-weight:700;}
+.form-head .step-indicator{font-size:11px;color:var(--text-dim);letter-spacing:.5px;}
+.step-sub{font-size:12.5px;color:var(--text-dim);margin-bottom:22px;}
+.field-group{
+  background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 16px 10px;margin-bottom:18px;
+}
+.group-label{
+  font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+.group-label .gicon{color:var(--purple);font-size:14px;}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:11px;font-weight:600;color:var(--text-dim);letter-spacing:.3px;}
+.field input{
+  width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:9px 11px;color:var(--text);font-size:13px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.field input:hover{border-color:var(--border-hover);}
+.field input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(99,91,255,.22);border-color:var(--purple);}
+/* Range slider: the generic .field input rule above injects padding/border/
+   background that offset the thumb off the 0%–100% track. Reset and draw a
+   custom track/thumb so both ends line up with the container. */
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:22px;background:transparent;border:none;border-radius:0;
+  padding:0;cursor:pointer;transition:none;
+}
+input[type="range"]::-webkit-slider-runnable-track{
+  height:6px;border-radius:3px;background:var(--border);
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--purple);border:2px solid #fff;margin-top:-5px;
+  box-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+input[type="range"]::-moz-range-track{
+  height:6px;border-radius:3px;background:var(--border);
+}
+input[type="range"]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;
+  background:var(--purple);border:2px solid #fff;
+}
+input[type="range"]:focus{outline:none;}
+.error-box{
+  display:none;color:var(--red);font-size:12.5px;background:rgba(239,68,68,.08);
+  border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:10px 14px;margin-bottom:16px;
+}
+.btn-start{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--purple);color:#fff;
+  border:none;border-radius:var(--radius);padding:14px 0;font-size:15px;font-weight:600;
+  cursor:pointer;transition:all .3s ease-out;font-family:inherit;
+  box-shadow:0 2px 5px rgba(99,91,255,.4),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(99,91,255,.35),inset 0 1px 0 rgba(255,255,255,.2);}
+.btn-start:active{transform:translateY(0) scale(.98);box-shadow:inset 0 2px 4px rgba(0,0,0,.2);}
+.btn-start:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-start:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+/* Launch progress overlay: covers the home while /api/start initializes agents. */
+.launch-overlay{
+  position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;
+  background:rgba(10,37,64,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.launch-overlay.show{display:flex;animation:fadeIn .2s ease-out;}
+.launch-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:32px 36px;width:360px;max-width:92vw;text-align:center;box-shadow:var(--shadow-lg);
+}
+.launch-title{font-size:16px;font-weight:700;margin-bottom:14px;}
+.launch-sub{font-size:12.5px;color:var(--text-dim);line-height:1.6;min-height:18px;}
+.launch-bar{
+  width:100%;height:5px;border-radius:3px;background:var(--border);margin-top:18px;overflow:hidden;
+}
+.launch-bar span{
+  display:block;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--purple),var(--blue));
+  background-size:200% 100%;animation:shimmer 1.2s linear infinite;
+  width:30%;transition:width .4s ease;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.foot-note{
+  margin-top:16px;text-align:center;font-size:11px;color:var(--text-dim);opacity:.7;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.configure-btn{width:100%;background:transparent;color:var(--purple);border:1px solid var(--border-hover);border-radius:var(--radius);padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.configure-btn:hover{background:rgba(99,91,255,.08);border-color:var(--purple);}
+.cfg-io{display:flex;gap:8px;margin-top:10px;}
+.cfg-io button{flex:1;background:transparent;color:var(--text-dim);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:600 11.5px inherit;cursor:pointer;transition:border-color .2s,color .2s;}
+.cfg-io button:hover{border-color:var(--purple);color:var(--purple);}
+.cfg-io-status{font-size:11px;margin-top:6px;text-align:center;color:var(--text-dim);min-height:14px;}
+.cfg-io-status.ok{color:var(--green);}
+.cfg-io-status.bad{color:var(--red);}
+.deep-toggle{display:flex;gap:9px;align-items:flex-start;margin-top:12px;cursor:pointer;}
+.deep-toggle input{margin-top:2px;flex-shrink:0;cursor:pointer;}
+.deep-toggle b{display:block;font-size:12px;color:var(--text);font-weight:700;}
+.deep-toggle em{display:block;font-size:10.5px;color:var(--text-dim);font-style:normal;line-height:1.45;margin-top:2px;}
+.deep-only{grid-column:1/-1;margin:6px 0 2px;}
+.deep-only summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--purple);list-style:none;padding:4px 0;}
+.deep-only summary::-webkit-details-marker{display:none;}
+.deep-only textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font:inherit;font-size:12px;resize:vertical;min-height:44px;margin-bottom:8px;outline:none;}
+.deep-only textarea:focus{border-color:var(--purple);}
+.deep-only label{display:block;font-size:10.5px;font-weight:600;color:var(--text-dim);margin-bottom:3px;}
+.dial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 14px;}
+.dial-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--text-dim);}
+.dial-row span.dial-name{width:104px;flex-shrink:0;text-transform:capitalize;}
+.dial-row input[type=range]{flex:1;height:18px;}
+.dial-row b{width:16px;text-align:right;color:var(--text);font-size:11px;}
+.trader-config{display:none;position:fixed;inset:0;z-index:5;background:rgba(10,37,64,.45);padding:24px;overflow:auto;}
+.trader-config.open{display:block;}
+.config-dialog{max-width:960px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:26px;}
+.config-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.config-dialog-head h2{font-size:20px;}.close-config{background:none;border:0;color:var(--text-dim);font-size:24px;cursor:pointer;}
+.trader-row{display:grid;grid-template-columns:1.2fr 1.1fr 1.3fr 1.5fr 1.2fr auto auto;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid var(--border);}
+.trader-row input,.trader-row select{min-width:0;background:var(--bg-secondary);border:1px solid var(--border);border-radius:7px;padding:9px;color:var(--text);font:12px inherit;cursor:pointer;}
+.trader-row input:focus,.trader-row select:focus{outline:1px solid var(--purple);}
+.trader-head{padding:0 0 8px;border-bottom:1px solid var(--border);color:var(--text-dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.trader-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.add-trader{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:var(--bg-secondary);border:1px dashed var(--border-hover);border-radius:8px;color:var(--purple);padding:11px 14px;font:600 13px inherit;cursor:pointer;margin-bottom:14px;}
+.add-trader:hover{border-color:var(--purple);background:rgba(99,91,255,.08);}
+.remove-trader{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:7px;color:var(--red);padding:9px 11px;cursor:pointer;font:600 13px inherit;line-height:1;}
+.remove-trader:hover{border-color:var(--red);background:rgba(239,68,68,.18);}
+.test-api{white-space:nowrap;background:var(--bg-secondary);border:1px solid var(--border-hover);border-radius:7px;color:var(--text);padding:9px 10px;cursor:pointer;font:12px inherit;}
+.test-api:hover{border-color:var(--purple);}.test-status{grid-column:1/-1;font-size:11px;min-height:14px;color:var(--text-dim);}
+.test-status.ok{color:var(--green);}.test-status.bad{color:var(--red);}
+.config-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}.config-actions button{padding:10px 18px;border-radius:8px;font:600 13px inherit;cursor:pointer;}.save-config{background:var(--purple-strong);color:white;border:0;}
+@media(max-width:700px){.trader-row{grid-template-columns:1fr 1fr;}.trader-head{display:none;}.test-api{width:100%;}.remove-trader{justify-self:end;}.test-status{grid-column:1/-1;}}
+
+/* ---------- Light theme ---------- */
+/* Dark variant */
+body.dark{
+  --bg:#0b1526;--bg-secondary:#10203a;--card:#122240;--card-hover:#16294a;
+  --border:#234067;--border-hover:#35598c;--text:#e6edf7;--text-dim:#93a5be;
+}
+body.dark .glow-orb{opacity:.16;}
+body.dark .trader-config{background:rgba(11,21,38,.85);}
+.theme-toggle{
+  position:fixed;top:16px;right:16px;z-index:300;width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:var(--card);border:1px solid var(--border);border-radius:50%;
+  cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .15s,transform .15s;
+}
+.theme-toggle:hover{border-color:var(--purple);transform:translateY(-1px);}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}}
+</style>
+</head>
+<body>
+<script>
+/* Apply saved theme before first paint to avoid a dark flash. */
+try{if(localStorage.getItem('ats_theme')==='dark')document.body.classList.add('dark');}catch(e){}
+</script>
+
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle light / dark mode">🌙</button>
+
+<div class="bg-glow"><div class="glow-orb orb-1"></div><div class="glow-orb orb-2"></div><div class="glow-orb orb-3"></div></div>
+<div class="bg-grid"></div>
+
+<div class="wrap">
+  <div class="home">
+    <!-- Left: hero -->
+    <div class="hero">
+      <div class="logo-badge"><img src="{{ url_for('static', filename='logo.png') }}" alt="ATS Logo" style="width:36px;height:36px;object-fit:contain;"></div>
+      <h1>AI Trading<br><span class="grad">Sandbox</span></h1>
+      <p>Watch autonomous AI agents analyze, react, and trade in a simulated market. Configure your simulation and dive in.</p>
+      <div class="hero-points">
+        <div class="hero-point"><span class="ic">AI</span> Multi-agent market simulation</div>
+        <div class="hero-point"><span class="ic">PT</span> Personality-driven trade behavior</div>
+        <div class="hero-point"><span class="ic">CH</span> Live charts & rank tracking</div>
+      </div>
+      <div class="hero-foot">
+        <span>Real-time</span><span>Local session</span><span>30+ rounds</span>
+      </div>
+    </div>
+
+    <!-- Right: config form -->
+    <div class="form-panel">
+      <div class="form-head">
+        <h2>Simulation Setup</h2>
+        <span class="step-indicator">STEP 1 / 1</span>
+      </div>
+      <div class="step-sub">Configure your AI traders, then launch the market.</div>
+
+      <div class="field-group">
+        <div class="group-label"><span class="gicon">KEY</span>Trader APIs</div>
+        <button class="configure-btn" onclick="openConfig()">Configure API connections</button>
+        <div id="configuredSummary" style="font-size:11px;color:var(--text-dim);margin-top:10px;text-align:center;"></div>
+        <div class="cfg-io">
+          <button type="button" onclick="document.getElementById('cfgUploadInput').click()">⬆ Upload config file</button>
+          <button type="button" onclick="downloadConfig()">⬇ Download current</button>
+        </div>
+        <input type="file" id="cfgUploadInput" accept=".json,application/json" style="display:none" onchange="uploadConfigFile(this)">
+        <div class="cfg-io-status" id="cfgIoStatus"></div>
+        <label class="deep-toggle">
+          <input type="checkbox" id="homeDeepPersonaInput" onchange="autoSaveConfig(true)">
+          <span>
+            <b>Deep personality simulation</b>
+            <em>Traders get a fuller character and explain each trade in more
+            detail. Slower and uses more tokens.</em>
+          </span>
+        </label>
+      </div>
+
+      <div class="field-group">
+        <div class="group-label"><span class="gicon">SIM</span>Simulation</div>
+        <div class="field-grid">
+          <div class="field" style="grid-column:1/-1;"><label>Rounds</label><input type="number" id="homeStepsInput" value="30" min="1" max="200" oninput="autoSaveConfig()"></div>
+        </div>
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field" style="grid-column:1/-1;">
+            <label>Social Influence <span id="socialInfluenceVal" style="color:var(--purple);font-weight:700;float:right;">0%</span></label>
+            <input type="range" id="homeSocialInput" min="0" max="1" step="0.05" value="0" oninput="document.getElementById('socialInfluenceVal').textContent=Math.round(this.value*100)+'%';autoSaveConfig();">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);opacity:.7;line-height:1;"><span>0%</span><span>100%</span></div>
+            <div style="font-size:10px;color:var(--text-dim);margin-top:3px;opacity:.7;">Higher = agents herd with friends/idol, fade enemies</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="group-label"><span class="gicon">YOU</span>Your Participation</div>
+        <button class="configure-btn" id="playerJoinBtn" onclick="togglePlayerParticipation()"
+                title="Toggle whether you join the market as a trader or just watch the AI agents trade."></button>
+        <div id="playerJoinHint" style="font-size:10px;color:var(--text-dim);margin-top:8px;text-align:center;"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="group-label"><span class="gicon">CAP</span>Agent Capital</div>
+        <div class="field-grid">
+          <div class="field"><label>Cash / Agent</label><input type="number" id="homeCashInput" value="10000" step="500" oninput="autoSaveConfig()"></div>
+          <div class="field"><label>Holdings / Agent</label><input type="number" id="homeHoldInput" value="20" oninput="autoSaveConfig()"></div>
+        </div>
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field"><label>Fee Rate</label><input type="number" id="homeFeeInput" value="0.001" step="0.001" oninput="autoSaveConfig()"></div>
+          <div class="field"><label>Slippage</label><input type="number" id="homeSlipInput" value="0.001" step="0.001" oninput="autoSaveConfig()"></div>
+        </div>
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field" style="grid-column:1/-1;">
+            <button class="configure-btn" onclick="openStockConfig()">Configure Stocks</button>
+            <div id="stockSummary" style="font-size:11px;color:var(--text-dim);margin-top:10px;text-align:center;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="error-box" id="homeError"></div>
+      <button class="btn-start" id="btnStart" onclick="start()">
+        Launch Simulation <span style="font-size:16px;">&#9654;</span>
+      </button>
+      <div class="foot-note">Your API key stays on this device</div>
+    </div>
+  </div>
+</div>
+
+<div class="launch-overlay" id="launchOverlay">
+  <div class="launch-card">
+    <div class="launch-title">Launching Simulation…</div>
+    <div class="launch-sub" id="launchSub">Saving configuration…</div>
+    <div class="launch-bar"><span id="launchBar"></span></div>
+  </div>
+</div>
+
+<div class="trader-config" id="traderConfig">
+  <div class="config-dialog">
+    <div class="config-dialog-head"><div><h2>Configure Traders</h2></div><button class="close-config" onclick="closeConfig()" aria-label="Close">×</button></div>
+    <button class="add-trader" onclick="addTrader()">＋ Add trader</button>
+    <div id="traderRows"></div>
+    <div class="config-actions"><button class="configure-btn" style="width:auto" onclick="closeConfig()">Cancel</button><button class="save-config" onclick="saveTraderConfig()">Save configuration</button></div>
+  </div>
+</div>
+
+<div class="trader-config" id="stockConfig">
+  <div class="config-dialog">
+    <div class="config-dialog-head"><div><h2>Configure Stocks</h2></div><button class="close-config" onclick="closeStockConfig()" aria-label="Close">×</button></div>
+    <button class="add-trader" onclick="addStock()">＋ Add stock</button>
+    <div id="stockRows"></div>
+    <div class="config-actions"><button class="configure-btn" style="width:auto" onclick="closeStockConfig()">Cancel</button><button class="save-config" onclick="saveStockConfig()">Save configuration</button></div>
+  </div>
+</div>
+
+<script>
+async function loadConfig(){
+  try{
+    let c=JSON.parse(localStorage.getItem('ats_config')||'{}');
+
+    // The server's user_config.json is the source of truth shared with the
+    // CLI. Load it first and fall back to localStorage only when the server
+    // has nothing saved yet.
+    try {
+      const resp = await fetch('/api/config');
+      if (resp.ok) {
+        const data = await resp.json();
+        const s = (data && data.config) || {};
+        if (Object.keys(s).length) {
+          const merged = {...s};
+          // If the server config has no traders yet, keep locally-edited ones.
+          if (!(s.traders||[]).length) merged.traders = c.traders || [];
+          c = merged;
+          localStorage.setItem('ats_config', JSON.stringify(c));
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to load saved config from server:', err);
+    }
+
+    if(c.steps!==undefined&&c.steps!==null)setVal('homeStepsInput',c.steps);
+    if(c.cash!==undefined&&c.cash!==null)setVal('homeCashInput',c.cash);
+    if(c.hold!==undefined&&c.hold!==null)setVal('homeHoldInput',c.hold);
+    if(c.fee!==undefined&&c.fee!==null)setVal('homeFeeInput',c.fee);
+    if(c.slip!==undefined&&c.slip!==null)setVal('homeSlipInput',c.slip);
+    if(c.social_influence!==undefined){
+      setVal('homeSocialInput',c.social_influence);
+      document.getElementById('socialInfluenceVal').textContent=Math.round(parseFloat(c.social_influence)*100)+'%';
+    }
+    document.getElementById('homeDeepPersonaInput').checked=c.deep_persona===true;
+    renderSummary(c.traders||[]);
+    renderStockSummaryFromConfig();
+    renderPlayerJoin();
+  }catch(e){}
+}
+/* ---- Player participation toggle ---- */
+function playerParticipates(){
+  const c=loadStoredConfig();
+  return c.player_participates!==false; // default: join
+}
+function renderPlayerJoin(){
+  const on=playerParticipates();
+  const btn=document.getElementById('playerJoinBtn');
+  if(!btn)return;
+  btn.innerHTML=on
+    ?'✓ <b>Joining as a trader</b> — click to spectate instead'
+    :'👁 <b>Spectating</b> — click to join as a trader';
+  btn.style.borderColor=on?'rgba(34,197,94,.45)':'var(--border)';
+  btn.style.color=on?'var(--green)':'var(--text-dim)';
+  document.getElementById('playerJoinHint').textContent=on
+    ?'You start with the same cash/holdings as the AI agents and can trade from the simulation dashboard.'
+    :'You will watch the AI agents trade without holding a portfolio.';
+}
+function togglePlayerParticipation(){
+  const c=loadStoredConfig();
+  c.player_participates=!playerParticipates();
+  localStorage.setItem('ats_config',JSON.stringify(c));
+  syncToServer();
+  renderPlayerJoin();
+}
+function setVal(id,v){document.getElementById(id).value=v;}
+function getVal(id){return document.getElementById(id).value;}
+let _syncTimer = null;
+let _syncSeq = 0;
+function syncToServer(immediate = false){
+  const flush = () => {
+    const c = loadStoredConfig();
+    const currentSeq = ++_syncSeq;
+    fetch('/api/config', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(c)
+    })
+    .then(r => {
+      if (currentSeq !== _syncSeq) return;
+      if (!r.ok) console.warn('Failed to save config to server:', r.status);
+    })
+    .catch(e => {
+      if (currentSeq !== _syncSeq) return;
+      console.warn('Failed to save config to server:', e);
+    });
+  };
+
+  if (_syncTimer) {
+    clearTimeout(_syncTimer);
+    _syncTimer = null;
+  }
+  if (immediate) {
+    flush();
+  } else {
+    _syncTimer = setTimeout(flush, 300);
+  }
+}
+const numOr = (id, d) => {
+  const v = (getVal(id) || '').trim();
+  if (v === '') return d;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : d;
+};
+function autoSaveConfig(immediate = false){
+  const existing = loadStoredConfig();
+  const c = {
+    ...existing,
+    steps: Math.max(1, Math.floor(numOr('homeStepsInput', 30))),
+    cash: Math.max(0, numOr('homeCashInput', 10000)),
+    hold: Math.max(0, Math.floor(numOr('homeHoldInput', 0))),
+    fee: Math.max(0, numOr('homeFeeInput', 0)),
+    slip: Math.max(0, numOr('homeSlipInput', 0)),
+    social_influence: Math.max(0, Math.min(1, numOr('homeSocialInput', 0))),
+    deep_persona: !!document.getElementById('homeDeepPersonaInput').checked,
+  };
+  localStorage.setItem('ats_config', JSON.stringify(c));
+  syncToServer(immediate);
+}
+function saveConfig(){
+  autoSaveConfig(true);
+}
+function traderDefaults(){return Array.from({length:7},(_,i)=>({name:`Trade ${i+1}`,provider:'openai',model:'gpt-4o',api_key:'',base_url:'',personality:DEFAULT_PERSONALITIES[i]||'balanced'}));}
+const DEFAULT_PERSONALITIES=['aggressive','conservative','panicky','greedy','fomo_driven','stubborn','emotional'];
+const PERSONALITY_OPTIONS=['balanced',...DEFAULT_PERSONALITIES];
+function personalityOptions(selected){return PERSONALITY_OPTIONS.map(p=>`<option value="${p}"${p===selected?' selected':''}>${p.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</option>`).join('');}
+function openConfig(){const c=loadStoredConfig();renderTraderRows(c.traders||traderDefaults());document.getElementById('traderConfig').classList.add('open');}
+function closeConfig(){document.getElementById('traderConfig').classList.remove('open');}
+function loadStoredConfig(){try{return JSON.parse(localStorage.getItem('ats_config')||'{}');}catch(e){return {};}}
+function renderTraderRows(traders){
+  const head=`<div class="trader-row trader-head"><span>Name</span><span>API Key</span><span>Base URL</span><span>Model</span><span>Personality</span><span></span><span></span></div>`;
+  const rows=traders.map((t,i)=>`<div class="trader-row" data-index="${i}" data-provider="${esc(t.provider||'openai')}"><input data-field="name" value="${esc(t.name||`Trade ${i+1}`)}" placeholder="Trade ${i+1}" oninput="autoSaveTraders()"><input data-field="api_key" type="password" value="${esc(t.api_key||'')}" placeholder="API key" oninput="autoSaveTraders()"><input data-field="base_url" value="${esc(t.base_url||'')}" placeholder="Base URL (optional)" oninput="autoSaveTraders()"><input data-field="model" value="${esc(t.model||'gpt-4o')}" placeholder="Model" oninput="autoSaveTraders()"><select data-field="personality" onchange="autoSaveTraders()">${personalityOptions(t.personality||DEFAULT_PERSONALITIES[i]||'balanced')}</select><button class="test-api" onclick="testApi(this)">Test API</button><button class="remove-trader" onclick="removeTrader(this)" title="Remove trader">×</button><div class="test-status"></div>${deepPersonaPanel(t,i)}</div>`).join('');
+  document.getElementById('traderRows').innerHTML=head+rows;
+}
+const DIAL_NAMES=['risk_appetite','loss_sensitivity','herd_pull','patience','resilience','envy','conviction'];
+// Preset dial profiles, mirroring _PERSONALITY_DISPOSITIONS in traits.py.
+// Used only to prefill the sliders; the server re-resolves on launch.
+const PRESET_DIALS={
+  balanced:[5,5,5,5,5,4,5], aggressive:[9,3,2,3,7,6,7], conservative:[2,7,4,8,5,3,6],
+  panicky:[3,9,6,4,2,5,3], greedy:[7,4,3,7,6,7,8], fomo_driven:[8,5,9,2,4,9,3],
+  stubborn:[5,4,1,8,6,3,10], emotional:[6,8,7,3,2,7,3], custom:[5,5,5,5,5,4,5]
+};
+// The persona/dial controls only matter in deep mode, so they stay hidden
+// until the homepage checkbox is on. Saved values persist either way.
+function deepPersonaPanel(t,i){
+  if(!document.getElementById('homeDeepPersonaInput').checked)return '';
+  const preset=PRESET_DIALS[t.personality||DEFAULT_PERSONALITIES[i]||'balanced']||PRESET_DIALS.balanced;
+  const dials=t.dials||{};
+  const sliders=DIAL_NAMES.map((n,k)=>{
+    const v=dials[n]!==undefined?dials[n]:preset[k];
+    return `<div class="dial-row"><span class="dial-name">${n.replace(/_/g,' ')}</span>`
+      +`<input type="range" min="0" max="10" step="1" value="${v}" data-dial="${n}"`
+      +` oninput="this.nextElementSibling.textContent=this.value;autoSaveTraders()"><b>${v}</b></div>`;
+  }).join('');
+  return `<details class="deep-only">
+    <summary>⚙ Character &amp; dials</summary>
+    <label>Additional trait notes (added to this trader's character)</label>
+    <textarea data-field="trait_notes" rows="2" placeholder="e.g. you hold a grudge against tech stocks" oninput="autoSaveTraders()">${esc(t.trait_notes||'')}</textarea>
+    <label>Custom persona (replaces the preset description entirely)</label>
+    <textarea data-field="persona" rows="3" placeholder="Leave blank to use the personality preset" oninput="autoSaveTraders()">${esc(t.persona||'')}</textarea>
+    <div class="dial-grid">${sliders}</div>
+  </details>`;
+}
+function addTrader(){
+  // Append ONE trader to whatever is currently in the dialog (DOM state),
+  // never re-seed from traderDefaults() — that would spawn 7 rows at once
+  // when the saved list is empty.
+  const rows=[...document.querySelectorAll('#traderRows .trader-row[data-index]')];
+  let traders=rows.length?rows.map(rowData):[];
+  if(traders.length===0){
+    const c=loadStoredConfig();
+    if(Array.isArray(c.traders)&&c.traders.length)traders=c.traders;
+  }
+  traders.push({name:`Trade ${traders.length+1}`,provider:'openai',model:'gpt-4o',api_key:'',base_url:'',personality:'balanced'});
+  renderTraderRows(traders);
+  autoSaveTraders();
+}
+function removeTrader(btn){const row=btn.closest('.trader-row');if(row)row.remove();autoSaveTraders();}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));}
+function rowData(row){
+  const d={};
+  row.querySelectorAll('[data-field]').forEach(x=>d[x.dataset.field]=x.value.trim());
+  const key = d.api_key || "";
+  const url = d.base_url || "";
+  // Read the stored provider from the row's data-provider attribute.
+  let provider = row.dataset.provider || "openai";
+  // Only override the stored provider when the user explicitly types a
+  // recognizable base URL. Otherwise keep whatever was saved; this avoids
+  // clobbering provider-specific API keys that don't follow a simple pattern.
+  const urlLower = url.toLowerCase();
+  let detected = null;
+  if (urlLower.includes("openrouter.ai")) {
+    detected = "openrouter";
+  } else if (urlLower.includes("chatanywhere")) {
+    detected = "chatanywhere";
+  } else if (urlLower.includes("groq")) {
+    detected = "groq";
+  } else if (urlLower.includes("arliai")) {
+    detected = "arliai";
+  } else if (urlLower.includes("generativelanguage")) {
+    detected = "google_compat";
+  } else if (urlLower.includes("api.openai.com")) {
+    detected = "openai";
+  }
+  if (detected && (detected !== provider || provider === "openai")) {
+    provider = detected;
+    row.dataset.provider = provider;
+  }
+  d.provider = provider;
+  const dialInputs = row.querySelectorAll('[data-dial]');
+  if (dialInputs.length) {
+    d.dials = {};
+    dialInputs.forEach(x => { d.dials[x.dataset.dial] = Number(x.value); });
+  }
+  return d;
+}
+async function testApi(btn){const row=btn.closest('.trader-row'),d=rowData(row),status=row.querySelector('.test-status');status.textContent='Testing…';status.className='test-status';btn.disabled=true;try{const r=await fetch('/api/test_api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});let data;try{data=await r.json();}catch(e){status.textContent='Server returned non-JSON response (HTTP '+r.status+')';status.className='test-status bad';return;}status.textContent=data.ok?data.message:(data.error||'API test failed.');status.className='test-status '+(data.ok?'ok':'bad');}catch(e){status.textContent=e.message;status.className='test-status bad';}finally{btn.disabled=false;}}
+function autoSaveTraders(){
+  const traders=[...document.querySelectorAll('.trader-row[data-index]')].map(rowData);
+  const c=loadStoredConfig();
+  c.traders=traders;
+  localStorage.setItem('ats_config',JSON.stringify(c));
+  syncToServer();
+  renderSummary(traders);
+}
+function saveTraderConfig(){autoSaveTraders();closeConfig();}
+function renderSummary(traders){const configured=(traders||[]).filter(t=>t.api_key).length;document.getElementById('configuredSummary').textContent=`${configured} of ${(traders||[]).length||7} traders configured`;}
+
+/* ---- Stock configuration ---- */
+// Preset sectors users can pick from when creating a stock.
+const SECTOR_PRESETS=[
+  '',
+  'AI & Chips',
+  'Software',
+  'E-commerce',
+  'Social Media',
+  'Banking',
+  'Energy',
+  'EV & Auto',
+  'Pharma & Biotech',
+  'Crypto & Fintech',
+  'Consumer Brands',
+  'Travel'
+];
+function sectorOptions(selected){
+  return SECTOR_PRESETS.map(p=>
+    `<option value="${p}"${p===selected?' selected':''}>${p||'— none —'}</option>`).join('');
+}
+function stockDefaults(){
+  const c=loadStoredConfig();
+  if(c.stocks&&c.stocks.length)return c.stocks;
+  const numOrVal=(v,d)=>{if(v==null||String(v).trim()==='')return d;const n=Number(v);return Number.isFinite(n)?n:d;};
+  return [{name:'Stock 1',price:Math.max(0.01,numOrVal(c.price,100)),hold:Math.max(0,Math.floor(numOrVal(c.hold,20)))}];
+}
+function openStockConfig(){
+  renderStockRows(stockDefaults());
+  document.getElementById('stockConfig').classList.add('open');
+}
+function closeStockConfig(){document.getElementById('stockConfig').classList.remove('open');}
+function renderStockRows(stocks){
+  const head=`<div class="trader-row trader-head" style="grid-template-columns:1.2fr 0.8fr 0.7fr 1fr auto;"><span>Name</span><span>Price</span><span>Holdings</span><span>Sector</span><span></span></div>`;
+  const rows=stocks.map((s,i)=>`<div class="trader-row" data-index="${i}" style="grid-template-columns:1.2fr 0.8fr 0.7fr 1fr auto;">
+    <input data-field="name" value="${esc(s.name||`Stock ${i+1}`)}" placeholder="Stock ${i+1}" oninput="autoSaveStocks()">
+    <input data-field="price" type="number" value="${esc(s.price||100)}" min="0.01" step="1" oninput="autoSaveStocks()">
+    <input data-field="hold" type="number" value="${esc(s.hold||0)}" min="0" step="1" oninput="autoSaveStocks()">
+    <select data-field="sector" onchange="autoSaveStocks()" title="Sector shown to AI agents in their prompts">${sectorOptions(s.sector||'')}</select>
+    <button class="remove-trader" onclick="removeStock(this)" title="Remove stock">×</button>
+  </div>`).join('');
+  document.getElementById('stockRows').innerHTML=head+rows;
+}
+function addStock(){
+  // Append ONE stock to the current DOM state (see addTrader for rationale).
+  const rows=[...document.querySelectorAll('#stockRows .trader-row[data-index]')];
+  let stocks=rows.length?rows.map(stockRowData):[];
+  if(stocks.length===0){
+    const c=loadStoredConfig();
+    stocks=(Array.isArray(c.stocks)&&c.stocks.length)?c.stocks:[];
+  }
+  stocks.push({name:`Stock ${stocks.length+1}`,price:100,hold:0});
+  renderStockRows(stocks);
+  autoSaveStocks();
+}
+function removeStock(btn){const row=btn.closest('.trader-row');if(row)row.remove();autoSaveStocks();}
+function stockRowData(row){
+  const d={};
+  row.querySelectorAll('[data-field]').forEach(x=>d[x.dataset.field]=x.value.trim());
+  const p = Number(d.price);
+  d.price = (d.price !== '' && Number.isFinite(p)) ? Math.max(0.01, p) : 100;
+  const h = Number(d.hold);
+  d.hold = (d.hold !== '' && Number.isFinite(h)) ? Math.max(0, Math.floor(h)) : 0;
+  return d;
+}
+function autoSaveStocks(){
+  const stocks=[...document.querySelectorAll('#stockRows .trader-row[data-index]')].map(stockRowData);
+  const c=loadStoredConfig();
+  c.stocks=stocks;
+  localStorage.setItem('ats_config',JSON.stringify(c));
+  syncToServer();
+  renderStockSummary(stocks);
+}
+function saveStockConfig(){autoSaveStocks();closeStockConfig();}
+function renderStockSummary(stocks){
+  const list=(stocks||[]).map(s=>s.name).filter(Boolean).join(', ');
+  document.getElementById('stockSummary').textContent=list?`${(stocks||[]).length} stock(s): ${list}`:'No stocks configured';
+}
+function renderStockSummaryFromConfig(){
+  renderStockSummary(stockDefaults());
+}
+function showError(msg){
+  const el=document.getElementById('homeError');
+  el.textContent=msg;el.style.display='block';
+}
+/* ---- Import / export the whole user_config ---- */
+function cfgIoStatus(msg,kind){
+  const el=document.getElementById('cfgIoStatus');
+  if(!el)return;
+  el.textContent=msg||'';
+  el.className='cfg-io-status'+(kind?(' '+kind):'');
+}
+async function uploadConfigFile(input){
+  const file=input.files&&input.files[0];
+  input.value='';                       // let the same file be re-picked later
+  if(!file)return;
+  cfgIoStatus('Uploading '+file.name+'…');
+  try{
+    const fd=new FormData();
+    fd.append('file',file);
+    const r=await fetch('/api/config/upload',{method:'POST',body:fd});
+    let data;
+    try{data=await r.json();}catch(e){data={};}
+    if(!r.ok||!data.ok){
+      cfgIoStatus(data.error||('Upload failed (HTTP '+r.status+').'),'bad');
+      return;
+    }
+    // Adopt the server's normalized config everywhere the homepage reads it.
+    localStorage.setItem('ats_config',JSON.stringify(data.config));
+    await loadConfig();
+    const s=data.summary||{};
+    const keyNote=(s.traders_with_keys!=null&&s.traders)
+      ? ` (${s.traders_with_keys}/${s.traders} with a key)` : '';
+    cfgIoStatus(`Loaded ${s.traders||0} trader(s)${keyNote}, ${s.stocks||0} stock(s).`,'ok');
+  }catch(e){
+    cfgIoStatus(e.message||'Upload failed.','bad');
+  }
+}
+async function downloadConfig(){
+  try{
+    const r=await fetch('/api/config');
+    const d=await r.json();
+    const blob=new Blob([JSON.stringify(d.config,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='user_config.json';
+    document.body.appendChild(a);a.click();a.remove();
+    URL.revokeObjectURL(a.href);
+    cfgIoStatus('Downloaded user_config.json','ok');
+  }catch(e){
+    cfgIoStatus('Could not read the current config.','bad');
+  }
+}
+/* ---- Theme toggle ---- */
+function applyThemeButton(){
+  const btn=document.getElementById('themeToggle');
+  if(!btn)return;
+  btn.textContent=document.body.classList.contains('dark')?'🌙':'☀️';
+}
+function toggleTheme(){
+  const goingDark=!document.body.classList.contains('dark');
+  document.body.classList.toggle('dark',goingDark);
+  try{localStorage.setItem('ats_theme',goingDark?'dark':'light');}catch(e){}
+  applyThemeButton();
+}
+applyThemeButton();
+function start(){
+  const c=loadStoredConfig();if(!(c.traders||[]).some(t=>t.api_key)){showError('Configure at least one trader API before launching.');return;}
+  saveConfig();
+  const btn=document.getElementById('btnStart');
+  btn.disabled=true;btn.innerHTML='Launching… <span style="font-size:16px;">&#8987;</span>';
+  // Show a progress overlay while the sim page initializes all AI agents.
+  const ov=document.getElementById('launchOverlay');
+  const sub=document.getElementById('launchSub');
+  const bar=document.getElementById('launchBar');
+  ov.classList.add('show');
+  const n=(c.traders||[]).length||7;
+  const phases=[
+    {p:15,t:'Saving configuration…'},
+    {p:35,t:`Initializing ${n} AI agents…`},
+    {p:60,t:'Loading market environment…'},
+    {p:80,t:'Preparing charts & leaderboard…'},
+  ];
+  let i=0;
+  bar.style.width=phases[0].p+'%';sub.textContent=phases[0].t;
+  const timer=setInterval(()=>{
+    i++;
+    if(i<phases.length){bar.style.width=phases[i].p+'%';sub.textContent=phases[i].t;}
+    else{clearInterval(timer);}
+  },450);
+  setTimeout(()=>{window.location.href='/sim';},300);
+}
+window.addEventListener('DOMContentLoaded',loadConfig);
+</script>
+</body>
+</html>

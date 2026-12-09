@@ -1,0 +1,20 @@
+{
+  "base_point": 0.4,
+  "normal_scale": 1.0,
+  "score": 0.0,
+  "per_axis": {
+    "confidence": {
+      "p10": 2.503,
+      "p90": 7.851
+    },
+    "stress": {
+      "p10": 2.787,
+      "p90": 7.004
+    },
+    "frustration": {
+      "p10": 2.0,
+      "p90": 6.959
+    }
+  },
+  "note": "Advisory only: copy these into ai_trading_society/agents/mood.py by hand; mood.py stays the single source of truth."
+}
